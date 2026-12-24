@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'fire/css/styles.css' %}">
+    <style>
+        .form-control {
+            color: black;
+        }
+        label {
+            color: black;
+        }
+    </style>
+
+</head>
+<body class="bg-light">
+
+<header class="bg-primary py-3">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <a class="navbar-brand" href="{% url 'home' %}">FIREdetect App</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Log In</h1>
+
+    {% if messages %}
+        <div class="alert alert-warning">
+            <ul class="messages">
+                {% for message in messages %}
+                    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                    {{ message }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post" class="bg-white p-4 shadow rounded">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary btn-block mt-3">Log In</button>
+    </form>
+
+    <div class="text-center mt-3">
+        <a href="{% url 'regin' %}" class="btn btn-outline-success">Register</a>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Back to Home</a>
+    </div>
+</div>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center">
+        <p>&copy; 2024 FIREdetect App. All rights reserved.</p>
+        <p>Developed by <a href="https://example.com" class="text-light">SEV-(Shlyamin Eugene Vyacheslavovich)</a></p>
+    </div>
+</footer>
+
+</body>
+</html>

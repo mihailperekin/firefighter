@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIRE Detection</title>
+    <link rel="stylesheet" href="{% static 'fire/css/bots.css' %}">
+    <link rel="stylesheet" href="{% static 'fire/css/styles.css' %}">
+    
+</head>
+<body class="bg-light">
+    <header class="bg-primary py-3">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <a class="navbar-brand" href="{% url 'home' %}">FIREdetect App</a>
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a href="#" class="nav-link">Homepage</a></li>
+                    <li class="nav-item"><a href="{% url 'api' %}" class="nav-link">API</a></li>
+                    <li class="nav-item"><a href="{% url 'about' %}" class="nav-link">About</a></li>
+                    {% if request.user.is_anonymous %}
+                        <li><a class="btn btn-outline-primary" href="{% url 'login' %}" style="margin-right: 0.3rem">Login</a></li>
+                        <li><a class="btn btn-outline-success" href="{% url 'regin' %}">Register</a></li>
+                    {% else %}
+                        <li><a class="btn btn-outline-danger" href="{% url 'logout' %}">Logout</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">Upload images for processing</h1>
+        <form id="image-form" action="{% url 'process_image' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label class="custom-file-upload">
+                <input type="file" id="image-input" name="image" multiple required accept="image/jpeg,image/png,image/webp,image/tiff" class="btn btn-success">
+                <span id="selection">INPUT PHOTOS (.jpg, .png, .webp, .tiff)</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-block mt-3">Process</button>
+        </form>
+        
+        <!-- Display Processing message -->
+        <div id="processing-message" class="text-center mt-4" style="display: none;">
+            <p>PROCESSING IN PROGRESS...
+                Please keep this page open.
+            </p>
+        </div>
+
+        <div class="text-center mt-4" id="download-link" style="display: none;">
+            <a href="#" class="btn btn-success" id="download-btn">Download ZIP</a>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2026 FIREdetect App. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+    const form=document.querySelector('#image-form'), input=document.querySelector('#image-input');
+    const processing=document.querySelector('#processing-message'), link=document.querySelector('#download-btn');
+    const result=document.querySelector('#download-link'), label=document.querySelector('#selection');
+    const statusLine=document.createElement('p');
+    statusLine.setAttribute('role','status');
+    form.after(statusLine);
+    function clearResult(){
+        if(link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
+        result.style.display='none';
+        statusLine.textContent='';
+    }
+    input.onchange=()=>{
+        clearResult();
+        label.textContent=input.files.length ? 'Selected photos: '+input.files.length : 'INPUT PHOTOS';
+    };
+    form.onsubmit=async event=>{
+        event.preventDefault();
+        clearResult();
+        {% if request.user.is_anonymous %}
+        location.href="{% url 'login' %}";
+        return;
+        {% endif %}
+        form.style.display='none';
+        processing.style.display='block';
+        try {
+            const response=await fetch(form.action,{method:'POST',body:new FormData(form)});
+            if(!response.ok) throw Error((await response.json().catch(()=>({}))).error||'Please refresh and retry.');
+            if(!response.headers.has('X-Fires')) throw Error('Please sign in again.');
+            link.href=URL.createObjectURL(await response.blob());
+            link.download='firefighter.zip';
+            result.style.display='block';
+            link.click();
+            statusLine.textContent='Possible forest fires: '+response.headers.get('X-Fires')+
+                '. Skipped: '+response.headers.get('X-Skipped')+'.'+
+                (response.headers.get('X-Vision')==='offline'?' Some photos have general guidance only.':'');
+        } catch(error){statusLine.textContent=error.message}
+        finally {form.style.display='';processing.style.display='none'}
+    };
+    </script>
+</body></html>
+

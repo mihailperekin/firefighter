@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIREdetect API Reference</title>
+    <link rel="stylesheet" href="{% static 'fire/css/bots.css' %}">
+    <link rel="stylesheet" href="{% static 'fire/css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+    .endpoint-card {
+        color: black;  /* Ensure text inside endpoint cards is black */
+    }
+    </style>
+</head>
+<body class="bg-light">
+    <header class="bg-primary py-3">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <a class="navbar-brand" href="{% url 'home' %}">FIREdetect App</a>
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a href="{% url 'home' %}" class="nav-link">Homepage</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link active">API</a></li>
+                    <li class="nav-item"><a href="{% url 'about' %}" class="nav-link">About</a></li>
+                    {% if request.user.is_anonymous %}
+                        <li><a class="btn btn-outline-primary ml-2" href="{% url 'login' %}">Login</a></li>
+                        <li><a class="btn btn-outline-success ml-2" href="{% url 'regin' %}">Register</a></li>
+                    {% else %}
+                        <li><a class="btn btn-outline-danger ml-2" href="{% url 'logout' %}">Logout</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">FIREdetect API Reference</h1>
+        <div class="card endpoint-card p-4">
+          <h3>Process images</h3>
+          <code>POST /firefighter/process/</code>
+          <p>Sign in and send multipart/form-data with a CSRF token and one image field per photo. Maximum 50 photos, 250 MB total and 40 megapixels per photo.</p>
+          <p>The ZIP contains annotated images, fires.txt, recommendations.txt for possible forest fires and errors.txt for skipped files. X-Fires and X-Skipped count photos. X-Vision reports offline if the local model fails.</p>
+        </div>
+    </div>    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2024 FIREdetect App. All rights reserved.</p>
+            <p>Developed by <a href="https://example.com" class="text-light">SEV</a></p>
+            <div>
+                <a href="https://twitter.com" class="text-light mx-2"><i class="fab fa-twitter"></i></a> |
+                <a href="https://github.com" class="text-light mx-2"><i class="fab fa-github"></i></a> |
+                <a href="https://linkedin.com" class="text-light mx-2"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+     <link rel="stylesheet" href="{% static 'fire/css/bots.css' %}">
+    <link rel="stylesheet" href="{% static 'fire/css/styles.css' %}">
+</head>
+<body class="bg-light">
+
+<header class="bg-primary py-3">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <a class="navbar-brand" href="{% url 'home' %}">FIREdetect App</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Register</h1>
+
+<form method="post" class="bg-white p-4 shadow rounded" style="color: black;">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+            <strong>Регистрация не завершена</strong>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <div><a href="#{{ field.id_for_label }}">{{ field.label }}</a> — {{ error }}</div>
+              {% endfor %}
+            {% endfor %}
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+        {% for field in form %}
+          <div class="mb-3">
+            {{ field.label_tag }} {{ field }}
+            {% if field.help_text %}<div id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+            {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+    </form>
+
+    <div class="text-center mt-3">
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Back to Home</a>
+    </div>
+</div>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center">
+        <p>&copy; 2024 FIREdetect App. All rights reserved.</p>
+        <p>Developed by <a href="https://example.com" class="text-light">SEV-(Shlyamin Eugene Vyacheslavovich)</a></p>
+    </div>
+</footer>
+
+</body>
+</html>
+

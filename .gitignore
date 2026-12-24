@@ -1,0 +1,12 @@
+.env*
+__pycache__/
+*.pyc
+*.sqlite3*
+media/
+*.tar
+*.zip
+*.rar
+*.7z
+*.gz
+*.key
+.venv/
